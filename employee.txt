@@ -1,0 +1,146 @@
+
+test> use company
+switched to db company
+company> db.createCollection("employees")
+{ ok: 1 }
+company> db.employees.insertMany([
+|   {
+|     empId: 101,
+|     name: "Arun",
+|     age: 24,
+|     department: "IT",
+|     designation: "Developer",
+|     salary: 30000
+|   },
+|   {
+|     empId: 102,
+|     name: "Priya",
+|     age: 25,
+|     department: "HR",
+|     designation: "HR Executive",
+|     salary: 37500
+|   },
+|   {
+|     empId: 103,
+|     name: "Kumar",
+|     age: 27,
+|     department: "Finance",
+|     designation: "Accountant",
+|     salary: 45000
+|   },
+|   {
+|     empId: 104,
+|     name: "Divya",
+|     age: 28,
+|     department: "Marketing",
+|     designation: "Team Leader",
+|     salary: 52500
+|   },
+|   {
+|     empId: 105,
+|     name: "Ravi",
+|     age: 30,
+|     department: "IT",
+|     designation: "Manager",
+|     salary: 60000
+|   }
+| ])
+{
+  acknowledged: true,
+  insertedIds: {
+    '0': ObjectId('6b08fc37ec78bb532e71ad82'),
+    '1': ObjectId('6b08fc37ec78bb532e71ad83'),
+    '2': ObjectId('6b08fc37ec78bb532e71ad84'),
+    '3': ObjectId('6b08fc37ec78bb532e71ad85'),
+    '4': ObjectId('6b08fc37ec78bb532e71ad86')
+  }
+}
+company> db.employees.aggregate([
+| {$match:{salary:{$gt:40000}}}
+| ])
+[
+  {
+    _id: ObjectId('6b08fc37ec78bb532e71ad84'),
+    empId: 103,
+    name: 'Kumar',
+    age: 27,
+    department: 'Finance',
+    designation: 'Accountant',
+    salary: 45000
+  },
+  {
+    _id: ObjectId('6b08fc37ec78bb532e71ad85'),
+    empId: 104,
+    name: 'Divya',
+    age: 28,
+    department: 'Marketing',
+    designation: 'Team Leader',
+    salary: 52500
+  },
+  {
+    _id: ObjectId('6b08fc37ec78bb532e71ad86'),
+    empId: 105,
+    name: 'Ravi',
+    age: 30,
+    department: 'IT',
+    designation: 'Manager',
+    salary: 60000
+  }
+]
+company> db.employees.aggregate([
+| {
+| $group:{
+| _id:"$designation",
+| totalemployees:{$sum:1}
+| }}])
+[
+  { _id: 'Manager', totalemployees: 1 },
+  { _id: 'HR Executive', totalemployees: 1 },
+  { _id: 'Developer', totalemployees: 1 },
+  { _id: 'Accountant', totalemployees: 1 },
+  { _id: 'Team Leader', totalemployees: 1 }
+]
+company> db.employees.aggregate([
+| {
+| $group:{
+| _id:null,
+| totalSalary:{$sum:"$salary"}
+| }
+| }
+| ])
+[ { _id: null, totalSalary: 225000 } ]
+company> db.employees.aggregate([
+| {
+| $group:{
+| _id:null,
+| totalSalary:{$avg:"$salary"}
+| }
+| }
+| ])
+[ { _id: null, totalSalary: 45000 } ]
+company> db.employees.aggregate([
+| {
+| $group:{
+| _id:null,
+| averageSalary:{$avg:"$salary"} }
+| }
+| ])
+[ { _id: null, averageSalary: 45000 } ]
+company> db.employees.aggregate([
+| {
+| $group:{
+| _id:null,
+| minimumSalary:{$min:"$salary"}
+| }
+| }
+| ])
+[ { _id: null, minimumSalary: 30000 } ]
+company> db.employees.aggregate([
+| {
+| $group:{
+| _id:null,
+| maximumSalary:{$max:"$salary"}
+| }}
+| ])
+[ { _id: null, maximumSalary: 60000 } ]
+company>
